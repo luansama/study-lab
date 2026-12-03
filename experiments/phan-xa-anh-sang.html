@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Lab - Thí Nghiệm Phản Xạ Ánh Sáng (KHTN 7 - Hình 16.2)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .container {
+            width: 100%;
+            max-width: 1040px;
+        }
+        .header {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 18px 24px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2.15fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 860px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+        }
+        /* Khung chứa khu vực thí nghiệm hỗ trợ Fullscreen */
+        #labStageWrapper {
+            position: relative;
+            background: #ffffff;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+        }
+        #labStageWrapper:fullscreen,
+        #labStageWrapper:-webkit-full-screen {
+            background: #f8fafc;
+            padding: 16px 24px;
+            border-radius: 0;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+        #labStageWrapper:fullscreen .canvas-box,
+        #labStageWrapper:-webkit-full-screen .canvas-box {
+            width: 100%;
+            max-width: 1120px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+        }
+        #labStageWrapper:fullscreen canvas,
+        #labStageWrapper:-webkit-full-screen canvas {
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            max-height: calc(100vh - 185px);
+        }
+        #labStageWrapper:fullscreen .slider-panel,
+        #labStageWrapper:-webkit-full-screen .slider-panel {
+            width: 100%;
+            max-width: 1120px;
+            box-sizing: border-box;
+        }
+        /* Hỗ trợ chế độ giả lập Fullscreen nếu iframe bị chặn Fullscreen API */
+        #labStageWrapper.pseudo-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #f8fafc;
+            padding: 16px 24px;
+            border-radius: 0;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+        #labStageWrapper.pseudo-fullscreen .canvas-box {
+            width: 100%;
+            max-width: 1120px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+        }
+        #labStageWrapper.pseudo-fullscreen canvas {
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            max-height: calc(100vh - 185px);
+        }
+        #labStageWrapper.pseudo-fullscreen .slider-panel {
+            width: 100%;
+            max-width: 1120px;
+            box-sizing: border-box;
+        }
+
+        .canvas-box {
+            position: relative;
+            width: 100%;
+        }
+        canvas {
+            background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f5f9 100%);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: grab;
+            touch-action: none;
+        }
+        canvas:active { cursor: grabbing; }
+
+        /* Nút Fullscreen / Thoát Fullscreen ngay góc dưới phải khung thí nghiệm */
+        .fs-btn {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            z-index: 10;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+            transition: all 0.18s ease;
+        }
+        .fs-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+        .fs-btn.is-fs {
+            background: #e11d48;
+        }
+        .fs-btn.is-fs:hover {
+            background: #be123c;
+        }
+
+        button.action-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.15s ease;
+        }
+        button.action-btn:hover { background: #4338ca; transform: translateY(-1px); }
+        .btn-active { background: #059669 !important; box-shadow: 0 0 10px rgba(5, 150, 105, 0.35); }
+        .btn-reset { background: #e11d48 !important; }
+        .btn-reset:hover { background: #be123c !important; }
+        .badge {
+            background: #fef3c7;
+            color: #b45309;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .slider-panel {
+            background: #f8fafc;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .slider-row label {
+            font-size: 13px;
+            font-weight: 700;
+            min-width: 165px;
+            color: #334155;
+        }
+        .slider-row input[type="range"] {
+            flex: 1;
+            min-width: 160px;
+            height: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .val-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 3px 10px;
+            border-radius: 8px;
+            min-width: 56px;
+            text-align: center;
+        }
+        .status-box {
+            background: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+            color: #334155;
+            margin-bottom: 12px;
+        }
+        .status-box p { margin: 7px 0; }
+
+        /* Miếng che kết luận */
+        .conclusion-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-top: 12px;
+        }
+        .conclusion-cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4f46e5, #0284c7);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            z-index: 2;
+            text-align: center;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .conclusion-cover:hover {
+            background: linear-gradient(135deg, #4338ca, #0369a1);
+        }
+        .conclusion-cover.revealed {
+            transform: translateY(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .conclusion-box {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            line-height: 1.58;
+        }
+    </style>
+<link rel="stylesheet" href="../assets/css/experiment-mobile.css">
+<style id="study-lab-topbar-styles">
+.lab-topbar { max-width: 1060px; width: 100%; margin: 0 auto 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.back-link { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:9px 14px; border-radius:999px; background:#fff; border:1px solid #dbeafe; color:#2563eb; text-decoration:none; font-size:13px; font-weight:700; box-shadow:0 4px 14px rgba(37,99,235,.07); }
+.back-link:hover { background:#eff6ff; }
+.lab-brand { color:#64748b; font-size:10px; font-weight:800; letter-spacing:1px; }
+@media (max-width:600px) { .lab-topbar { align-items:flex-start; gap:8px; margin-bottom:12px; } .lab-brand { flex:1 1 100%; width:100%; } }
+</style>
+
+<style id="study-lab-fullscreen-styles">
+.canvas-box {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+.fs-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 9px;
+    background: rgba(15,23,42,.84);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(15,23,42,.24);
+    backdrop-filter: blur(5px);
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .18s ease, transform .18s ease;
+}
+.fs-btn:hover { background: #4f46e5; transform: translateY(-1px); }
+.fs-btn.is-fs { background: #e11d48; }
+.fs-btn.is-fs:hover { background: #be123c; }
+.fs-btn:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+.lab-stage-wrapper { position: relative; }
+.lab-stage-wrapper:fullscreen,
+.lab-stage-wrapper:-webkit-full-screen,
+.lab-stage-wrapper.pseudo-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw !important;
+    max-width: none !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: clamp(12px, 2vh, 24px) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #f8fafc !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    gap: 12px;
+    overflow: auto !important;
+}
+.lab-stage-wrapper:fullscreen .canvas-box,
+.lab-stage-wrapper:-webkit-full-screen .canvas-box,
+.lab-stage-wrapper.pseudo-fullscreen .canvas-box {
+    width: 100%;
+    max-width: 1200px;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.lab-stage-wrapper:fullscreen canvas,
+.lab-stage-wrapper:-webkit-full-screen canvas,
+.lab-stage-wrapper.pseudo-fullscreen canvas {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100vh - 210px) !important;
+    object-fit: contain;
+}
+.lab-stage-wrapper:fullscreen .fs-btn,
+.lab-stage-wrapper:-webkit-full-screen .fs-btn,
+.lab-stage-wrapper.pseudo-fullscreen .fs-btn {
+    right: 12px;
+    bottom: 12px;
+    width: 46px;
+    height: 46px;
+    font-size: 23px;
+}
+html.pseudo-fs-open { overflow: hidden !important; }
+@media (max-width: 600px) {
+    .fs-btn { width: 44px; height: 44px; right: 8px; bottom: 8px; font-size: 22px; }
+    .lab-stage-wrapper:fullscreen,
+    .lab-stage-wrapper:-webkit-full-screen,
+    .lab-stage-wrapper.pseudo-fullscreen { padding: 10px !important; gap: 9px; }
+    .lab-stage-wrapper:fullscreen canvas,
+    .lab-stage-wrapper:-webkit-full-screen canvas,
+    .lab-stage-wrapper.pseudo-fullscreen canvas { max-height: calc(100vh - 170px) !important; }
+}
+</style>
+</head>
+<body>
+    <div class="container">
+        <div class="lab-topbar">
+            <a class="back-link" href="../index.html">← Danh sách thí nghiệm</a>
+            <span class="lab-brand">🧪 STUDY LAB · PHÒNG THÍ NGHIỆM ẢO</span>
+        </div>
+        <div class="header">
+            <div>
+                <span class="badge">KHTN 7 &bull; Hình 16.2</span>
+                <h1 style="margin: 8px 0 4px 0; font-size: 20px; color: #0f172a;">Thí Nghiệm: Hiện Tượng Phản Xạ Ánh Sáng</h1>
+                <p style="color: #64748b; font-size: 13px; margin: 0;">Di chuyển đèn pin chiếu tia sáng tới gương phẳng (1) và gập nửa bảng chia độ bên phải quanh trục A.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="action-btn btn-active" id="btnLamp" onclick="toggleLamp()">🔦 Đèn: Đang bật</button>
+                <button class="action-btn btn-reset" onclick="resetLab()">🔄 Đặt lại</button>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Cột trái: Bảng chia độ & Mô phỏng ánh sáng -->
+            <div class="card" id="labStageWrapper" class="lab-stage-wrapper">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 1120px;">
+                    <span style="font-size: 13px; color: #64748b; font-weight: 600;">KÉO TRỰC TIẾP ĐÈN PIN (3) HOẶC DÙNG THANH TRƯỢT</span>
+                    <span id="planeStatusBadge" style="font-size: 12px; color: #059669; font-weight: 700;">Hai nửa bảng đang đồng phẳng (0°)</span>
+                </div>
+
+                <div class="canvas-box">
+                    <canvas id="opticsCanvas" width="640" height="410"></canvas>
+                    <button class="fs-btn" id="btnFullscreen" type="button" onclick="toggleFullscreen(this)" title="Phóng to toàn màn hình" aria-label="Phóng to toàn màn hình"><span class="fs-icon">⛶</span></button>
+                </div>
+
+                <div class="slider-panel">
+                    <!-- Thanh trượt 1: Góc tới i -->
+                    <div class="slider-row">
+                        <label for="angleSlider">🔦 Góc tới (i) trên bảng:</label>
+                        <input type="range" id="angleSlider" min="0" max="85" value="45" oninput="onAngleSlider(this.value)">
+                        <span class="val-pill" id="angleValText">45°</span>
+                    </div>
+
+                    <!-- Thanh trượt 2: Quay nửa bảng bên phải quanh trục A -->
+                    <div class="slider-row" style="border-top: 1px dashed #cbd5e1; padding-top: 10px;">
+                        <label for="foldSlider">📐 Gập nửa bảng phải:</label>
+                        <input type="range" id="foldSlider" min="0" max="65" value="0" oninput="onFoldSlider(this.value)">
+                        <span class="val-pill" id="foldValText" style="background: #fef3c7; color: #b45309;">0° (Phẳng)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Số đo trực quan & Hướng dẫn / Kết luận -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="margin-top: 0; margin-bottom: 10px; font-size: 15px; color: #0f172a;">📊 Số đo & Quan sát thực tế</h3>
+                    <div class="status-box">
+                        <p>📐 Góc tới (<b>i</b>): <span id="readIncidence" style="color: #dc2626; font-weight: bold;">45°</span></p>
+                        <p>📐 Góc phản xạ (<b>i'</b>): <span id="readReflection" style="color: #059669; font-weight: bold;">45°</span></p>
+                        <p>👁️ Tia sáng phản xạ trên bảng: <span id="readVisibility" style="color: #059669; font-weight: bold;">Nhìn thấy rõ nét</span></p>
+                    </div>
+
+                    <h3 style="margin-top: 12px; margin-bottom: 6px; font-size: 14.5px; color: #0f172a;">📋 Tiến hành thí nghiệm</h3>
+                    <ol style="padding-left: 18px; font-size: 12.5px; color: #334155; line-height: 1.58; margin: 0 0 10px 0;">
+                        <li><b>Bước 1:</b> Kéo thanh trượt <b>Gập nửa bảng phải</b> khác 0° để xoay bảng ra sau trục A. Quan sát xem tia phản xạ có còn hiện trên nửa bảng bên phải không.</li>
+                        <li><b>Bước 2:</b> Đưa nửa bảng phải về lại vị trí thẳng phẳng (<b>0°</b>), thay đổi <b>Góc tới (i)</b> từ 0° đến 85° và so sánh số đo góc phản xạ (<b>i'</b>).</li>
+                    </ol>
+
+                    <!-- Miếng che mở khóa kết luận -->
+                    <div class="conclusion-wrapper">
+                        <div class="conclusion-cover" onclick="revealConclusion(this)">
+                            🔒 Bấm vào đây để tháo miếng che xem trả lời câu 1, 2, 3 & định luật!
+                        </div>
+                        <div class="conclusion-box">
+                            <b>💡 Trả lời & Định luật phản xạ ánh sáng:</b><br>
+                            <b>1. Mặt phẳng chứa tia phản xạ:</b> Khi quay nửa bảng phải lệch khỏi mặt phẳng tới, ta <b>không còn nhìn thấy</b> tia phản xạ trên bảng nữa.<br>
+                            <b>2. Quan hệ góc:</b> Góc phản xạ luôn bằng góc tới (<b>i' = i</b>).<br>
+                            <b>3. Kết luận (Định luật):</b><br>
+                            &bull; Tia sáng phản xạ nằm trong <b>mặt phẳng tới</b>.<br>
+                            &bull; Góc phản xạ bằng góc tới (<b>i' = i</b>).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // WEB AUDIO API (TIẾNG TÁCH NHẸ KHI BẬT ĐÈN / KHỚP GÓC)
+        // ==========================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playClickSound(freq = 620) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.05);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        // ==========================================
+        // THÔNG SỐ VẬT LÝ & HÌNH HỌC BẢNG CHIA ĐỘ (HÌNH 16.2)
+        // ==========================================
+        const canvas = document.getElementById('opticsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const CENTER_X = 320;    // Điểm tới I trên mặt gương phẳng (1)
+        const CENTER_Y = 315;
+        const BOARD_R = 235;     // Bán kính ngoài của bảng chia độ (2)
+        const INNER_R = 205;     // Bán kính vòng chia vạch độ
+
+        let incidenceAngle = 45; // Góc tới i (từ 0° đến 85°)
+        let foldAngleDeg = 0;    // Góc quay nửa bảng bên phải quanh trục A (0° đến 65°)
+        let lampOn = true;       // Trạng thái đèn pin (3)
+        let isDraggingLamp = false;
+        let lastStepAngle = 45;
+
+        // ==========================================
+        // ĐIỀU KHIỂN & TƯƠNG TÁC
+        // ==========================================
+        function toggleLamp() {
+            lampOn = !lampOn;
+            playClickSound(lampOn ? 750 : 420);
+            const btn = document.getElementById('btnLamp');
+            if (lampOn) {
+                btn.innerText = "🔦 Đèn: Đang bật";
+                btn.className = "action-btn btn-active";
+            } else {
+                btn.innerText = "🔦 Đèn: Đã tắt";
+                btn.className = "action-btn";
+            }
+            updateReadouts();
+        }
+
+        function onAngleSlider(val) {
+            incidenceAngle = parseFloat(val);
+            let rounded = Math.round(incidenceAngle);
+            if (rounded !== lastStepAngle && rounded % 5 === 0) {
+                playClickSound(550 + rounded * 2);
+                lastStepAngle = rounded;
+            }
+            document.getElementById('angleValText').innerText = rounded + "°";
+            updateReadouts();
+        }
+
+        function onFoldSlider(val) {
+            foldAngleDeg = parseFloat(val);
+            let rounded = Math.round(foldAngleDeg);
+            document.getElementById('foldValText').innerText = rounded === 0 ? "0° (Phẳng)" : rounded + "° (Lệch)";
+
+            const badge = document.getElementById('planeStatusBadge');
+            if (rounded === 0) {
+                badge.innerText = "Hai nửa bảng đang đồng phẳng (0°)";
+                badge.style.color = "#059669";
+            } else {
+                badge.innerText = `Nửa bảng phải đã quay ra sau ${rounded}°`;
+                badge.style.color = "#d97706";
+            }
+            updateReadouts();
+        }
+
+        function updateReadouts() {
+            let iDeg = Math.round(incidenceAngle);
+            let fDeg = Math.round(foldAngleDeg);
+
+            document.getElementById('readIncidence').innerText = iDeg + "°";
+
+            if (!lampOn) {
+                document.getElementById('readReflection').innerText = "---";
+                document.getElementById('readVisibility').innerText = "Đèn đang tắt";
+                document.getElementById('readVisibility').style.color = "#64748b";
+                return;
+            }
+
+            if (fDeg === 0) {
+                document.getElementById('readReflection').innerText = iDeg + "° (Bằng góc tới i)";
+                document.getElementById('readReflection').style.color = "#059669";
+                document.getElementById('readVisibility').innerText = iDeg === 0 ? "Trùng với tia tới & pháp tuyến" : "Nhìn thấy rõ nét trên bảng";
+                document.getElementById('readVisibility').style.color = "#059669";
+            } else {
+                document.getElementById('readReflection').innerText = iDeg + "° (Trong không gian)";
+                document.getElementById('readReflection').style.color = "#d97706";
+                document.getElementById('readVisibility').innerText = "Không nhìn thấy trên nửa bảng phải!";
+                document.getElementById('readVisibility').style.color = "#e11d48";
+            }
+        }
+
+        function resetLab() {
+            playClickSound(500);
+            lampOn = true;
+            document.getElementById('btnLamp').innerText = "🔦 Đèn: Đang bật";
+            document.getElementById('btnLamp').className = "action-btn btn-active";
+            document.getElementById('angleSlider').value = 45;
+            document.getElementById('foldSlider').value = 0;
+            onAngleSlider(45);
+            onFoldSlider(0);
+        }
+
+        function revealConclusion(el) {
+            playClickSound(680);
+            el.classList.add('revealed');
+        }
+
+        // Kéo thả trực tiếp đèn pin (3) trên vành cung tròn bên trái
+        function getPointerPos(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        canvas.addEventListener('pointerdown', (evt) => {
+            const pos = getPointerPos(evt);
+            let rad = (incidenceAngle * Math.PI) / 180;
+            let lampX = CENTER_X - (BOARD_R + 18) * Math.sin(rad);
+            let lampY = CENTER_Y - (BOARD_R + 18) * Math.cos(rad);
+
+            if (Math.hypot(pos.x - lampX, pos.y - lampY) < 55 || (pos.x <= CENTER_X + 15 && pos.y <= CENTER_Y)) {
+                isDraggingLamp = true;
+                updateLampFromPointer(pos);
+            }
+        });
+
+        window.addEventListener('pointermove', (evt) => {
+            if (!isDraggingLamp) return;
+            const pos = getPointerPos(evt);
+            updateLampFromPointer(pos);
+        });
+
+        window.addEventListener('pointerup', () => {
+            isDraggingLamp = false;
+        });
+
+        function updateLampFromPointer(pos) {
+            let dx = CENTER_X - pos.x;
+            let dy = Math.max(10, CENTER_Y - pos.y);
+            let deg = (Math.atan2(dx, dy) * 180) / Math.PI;
+            deg = Math.max(0, Math.min(85, deg));
+
+            document.getElementById('angleSlider').value = Math.round(deg);
+            onAngleSlider(deg);
+        }
+
+        // ==========================================
+        // VẼ ĐỒ HỌA GIỐNG SÁCH GIÁO KHOA (HÌNH 16.2)
+        // ==========================================
+        function drawArrowSegment(x1, y1, x2, y2, color, withArrowHead = true) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            if (withArrowHead) {
+                let midX = (x1 + x2) / 2;
+                let midY = (y1 + y2) / 2;
+                let angle = Math.atan2(y2 - y1, x2 - x1);
+                let headLen = 10;
+
+                ctx.beginPath();
+                ctx.moveTo(midX + Math.cos(angle) * 5, midY + Math.sin(angle) * 5);
+                ctx.lineTo(midX - headLen * Math.cos(angle - Math.PI / 6), midY - headLen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(midX - headLen * Math.cos(angle + Math.PI / 6), midY - headLen * Math.sin(angle + Math.PI / 6));
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawProtractorHalf(isRightHalf, scaleX) {
+            ctx.save();
+            ctx.translate(CENTER_X, CENTER_Y);
+            ctx.scale(scaleX, 1);
+
+            let startAng = isRightHalf ? -Math.PI / 2 : Math.PI;
+            let endAng = isRightHalf ? 0 : -Math.PI / 2;
+
+            // 1. Vành ngoài màu vàng kem của thước đo độ
+            ctx.beginPath();
+            ctx.arc(0, 0, BOARD_R, startAng, endAng);
+            ctx.arc(0, 0, INNER_R, endAng, startAng, true);
+            ctx.closePath();
+            ctx.fillStyle = isRightHalf && scaleX < 0.99 ? '#fde68a' : '#fef9c3';
+            ctx.fill();
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 2. Mặt trong màu xanh nhạt chia tia góc
+            ctx.beginPath();
+            ctx.arc(0, 0, INNER_R, startAng, endAng);
+            ctx.lineTo(0, 0);
+            ctx.closePath();
+            ctx.fillStyle = isRightHalf && scaleX < 0.99 ? '#dbeafe' : '#eff6ff';
+            ctx.fill();
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // 3. Vẽ các vạch chia độ
+            for (let deg = 0; deg <= 90; deg += 5) {
+                let rad = (deg * Math.PI) / 180;
+                let dir = isRightHalf ? 1 : -1;
+                let sinA = dir * Math.sin(rad);
+                let cosA = -Math.cos(rad);
+
+                let tickStart = (deg % 10 === 0) ? INNER_R : INNER_R + 7;
+                let tickEnd = INNER_R + 14;
+                ctx.strokeStyle = '#0369a1';
+                ctx.lineWidth = (deg % 30 === 0) ? 1.8 : 1;
+                ctx.beginPath();
+                ctx.moveTo(sinA * tickStart, cosA * tickStart);
+                ctx.lineTo(sinA * tickEnd, cosA * tickEnd);
+                ctx.stroke();
+
+                if (deg > 0 && deg < 90 && deg % 10 === 0) {
+                    ctx.strokeStyle = (deg % 30 === 0) ? 'rgba(2, 132, 199, 0.45)' : 'rgba(148, 163, 184, 0.35)';
+                    ctx.lineWidth = (deg % 30 === 0) ? 1.4 : 0.9;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(sinA * INNER_R, cosA * INNER_R);
+                    ctx.stroke();
+                }
+
+                if (deg % 30 === 0) {
+                    if (deg === 0 && isRightHalf) continue;
+                    let textR = INNER_R + 21;
+                    let tx = sinA * textR;
+                    let ty = cosA * textR;
+
+                    ctx.save();
+                    ctx.translate(tx, ty);
+                    if (scaleX > 0.35) {
+                        ctx.fillStyle = '#0369a1';
+                        ctx.font = 'bold 12px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(deg + "°", deg === 0 ? 10 : 0, deg === 0 ? 4 : 0);
+                    }
+                    ctx.restore();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function drawFlashlight(angleDeg) {
+            let rad = (angleDeg * Math.PI) / 180;
+            let dist = BOARD_R + 14;
+            let lx = CENTER_X - dist * Math.sin(rad);
+            let ly = CENTER_Y - dist * Math.cos(rad);
+            let beamAngle = Math.atan2(CENTER_Y - ly, CENTER_X - lx);
+
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(beamAngle);
+
+            let bodyGrad = ctx.createLinearGradient(0, -10, 0, 10);
+            bodyGrad.addColorStop(0, '#78350f');
+            bodyGrad.addColorStop(0.5, '#b45309');
+            bodyGrad.addColorStop(1, '#451a03');
+
+            ctx.fillStyle = bodyGrad;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(-42, -9, 36, 18, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.roundRect(-6, -11, 12, 22, 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = lampOn ? '#10b981' : '#ef4444';
+            ctx.fillRect(-24, -12, 10, 3);
+
+            if (lampOn) {
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(6, -7, 3, 14);
+            }
+
+            ctx.restore();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText("(3)", lx - 26 * Math.cos(rad), ly - 26 * Math.sin(rad) - 8);
+        }
+
+        function drawMirror() {
+            const mirrorHalfW = 72;
+            const y = CENTER_Y;
+
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(CENTER_X - mirrorHalfW, y + 2);
+            ctx.lineTo(CENTER_X + mirrorHalfW, y + 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.6;
+            for (let x = CENTER_X - mirrorHalfW + 4; x <= CENTER_X + mirrorHalfW; x += 8) {
+                ctx.beginPath();
+                ctx.moveTo(x, y + 2);
+                ctx.lineTo(x - 6, y + 11);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("(1)", CENTER_X, y + 28);
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            let foldRad = (foldAngleDeg * Math.PI) / 180;
+            let rightScaleX = Math.cos(foldRad);
+
+            drawProtractorHalf(false, 1.0);
+            drawProtractorHalf(true, rightScaleX);
+
+            if (foldAngleDeg > 0) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(CENTER_X + BOARD_R * rightScaleX, CENTER_Y);
+                ctx.lineTo(CENTER_X + BOARD_R * rightScaleX, CENTER_Y + 6);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(CENTER_X, CENTER_Y);
+            ctx.lineTo(CENTER_X, CENTER_Y - BOARD_R - 14);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fb7185';
+            ctx.strokeStyle = '#be123c';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(CENTER_X - 4, CENTER_Y - BOARD_R - 12, 8, 12);
+            ctx.strokeRect(CENTER_X - 4, CENTER_Y - BOARD_R - 12, 8, 12);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("A", CENTER_X, CENTER_Y - BOARD_R - 20);
+
+            let noteX = CENTER_X + 135 * rightScaleX;
+            let noteY = CENTER_Y - 190;
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(noteX, noteY);
+            ctx.lineTo(noteX + 26, noteY - 22);
+            ctx.stroke();
+            ctx.fillText("(2)", noteX + 36, noteY - 25);
+
+            drawMirror();
+
+            let incRad = (incidenceAngle * Math.PI) / 180;
+            if (lampOn) {
+                let startX = CENTER_X - (BOARD_R + 6) * Math.sin(incRad);
+                let startY = CENTER_Y - (BOARD_R + 6) * Math.cos(incRad);
+
+                if (incidenceAngle > 3) {
+                    ctx.save();
+                    ctx.strokeStyle = '#dc2626';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X, CENTER_Y, 36, -Math.PI / 2 - incRad, -Math.PI / 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                drawArrowSegment(startX, startY, CENTER_X, CENTER_Y, '#dc2626', true);
+
+                if (Math.round(foldAngleDeg) === 0) {
+                    let endX = CENTER_X + BOARD_R * Math.sin(incRad);
+                    let endY = CENTER_Y - BOARD_R * Math.cos(incRad);
+
+                    if (incidenceAngle > 3) {
+                        ctx.save();
+                        ctx.strokeStyle = '#dc2626';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(CENTER_X, CENTER_Y, 36, -Math.PI / 2, -Math.PI / 2 + incRad);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    drawArrowSegment(CENTER_X, CENTER_Y, endX, endY, '#dc2626', true);
+                } else {
+                    ctx.save();
+                    ctx.fillStyle = '#b45309';
+                    ctx.font = 'italic bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    let hintX = CENTER_X + 95 * rightScaleX;
+                    if (rightScaleX > 0.45) {
+                        ctx.fillText("Không thấy tia phản xạ", hintX, CENTER_Y - 75);
+                    }
+                    ctx.restore();
+                }
+            }
+
+            drawFlashlight(incidenceAngle);
+
+            requestAnimationFrame(render);
+        }
+
+        updateReadouts();
+        requestAnimationFrame(render);
+    </script>
+<script id="study-lab-fullscreen-script">
+(function () {
+    const fullscreenButtons = Array.from(document.querySelectorAll('.fs-btn'));
+
+    fullscreenButtons.forEach((button) => {
+        const stage = button.closest('.card') || button.closest('#labStageWrapper');
+        if (stage) stage.classList.add('lab-stage-wrapper');
+        button.type = 'button';
+        if (!button.querySelector('.fs-icon')) {
+            const oldIcon = button.querySelector('#fsIcon');
+            if (oldIcon) oldIcon.classList.add('fs-icon');
+            else button.innerHTML = '<span class="fs-icon">⛶</span>';
+        }
+    });
+
+    function nativeFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function updateButton(stage) {
+        const button = stage.querySelector('.fs-btn');
+        if (!button) return;
+        const active = nativeFullscreenElement() === stage || stage.classList.contains('pseudo-fullscreen');
+        const icon = button.querySelector('.fs-icon');
+        if (icon) icon.textContent = active ? '✕' : '⛶';
+        button.classList.toggle('is-fs', active);
+        button.title = active ? 'Thoát toàn màn hình (ESC)' : 'Phóng to toàn màn hình';
+        button.setAttribute('aria-label', button.title);
+    }
+
+    function enterPseudoFullscreen(stage) {
+        stage.classList.add('pseudo-fullscreen');
+        document.documentElement.classList.add('pseudo-fs-open');
+        updateButton(stage);
+    }
+
+    function leavePseudoFullscreen(stage) {
+        stage.classList.remove('pseudo-fullscreen');
+        if (!document.querySelector('.lab-stage-wrapper.pseudo-fullscreen')) {
+            document.documentElement.classList.remove('pseudo-fs-open');
+        }
+        updateButton(stage);
+    }
+
+    async function toggleFullscreen(button) {
+        if (!button || !button.closest) button = fullscreenButtons[0];
+        if (!button) return;
+        const stage = button.closest('.lab-stage-wrapper') || button.closest('.card');
+        if (!stage) return;
+        const nativeElement = nativeFullscreenElement();
+        const pseudoActive = stage.classList.contains('pseudo-fullscreen');
+
+        if (nativeElement === stage || pseudoActive) {
+            if (nativeElement === stage) {
+                try {
+                    if (document.exitFullscreen) await document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                } catch (error) {
+                    leavePseudoFullscreen(stage);
+                }
+            }
+            if (pseudoActive) leavePseudoFullscreen(stage);
+            return;
+        }
+
+        try {
+            if (stage.requestFullscreen) {
+                await stage.requestFullscreen();
+            } else if (stage.webkitRequestFullscreen) {
+                await stage.webkitRequestFullscreen();
+            } else {
+                enterPseudoFullscreen(stage);
+            }
+        } catch (error) {
+            // Some embedded browsers block Fullscreen API; use a fixed overlay fallback.
+            enterPseudoFullscreen(stage);
+        }
+        updateButton(stage);
+    }
+
+    window.toggleFullscreen = toggleFullscreen;
+
+    function refreshButtons() {
+        document.querySelectorAll('.lab-stage-wrapper').forEach(updateButton);
+    }
+    document.addEventListener('fullscreenchange', refreshButtons);
+    document.addEventListener('webkitfullscreenchange', refreshButtons);
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('.lab-stage-wrapper.pseudo-fullscreen').forEach(leavePseudoFullscreen);
+        }
+    });
+    refreshButtons();
+})();
+</script>
+</body>
+</html>

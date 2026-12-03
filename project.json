@@ -1,0 +1,52 @@
+{
+  "project": "Study Lab",
+  "language": "vi",
+  "experiment_count": 11,
+  "subjects": [
+    "all",
+    "physics",
+    "chemistry",
+    "biology",
+    "technology"
+  ],
+  "grades": [
+    6,
+    7,
+    8,
+    9
+  ],
+  "lessons": [
+    2,
+    3,
+    9,
+    12,
+    14,
+    16,
+    18,
+    40
+  ],
+  "pages": [
+    "experiments/tong-hop-thi-nghiem-khtn.html",
+    "experiments/khao-sat-do-cao-cua-am.html",
+    "experiments/khao-sat-do-to-cua-am.html",
+    "experiments/am-thoa-dao-dong-phat-ra-am.html",
+    "experiments/khao-sat-su-phan-xa-am.html",
+    "experiments/sat-phan-ung-voi-luu-huynh.html",
+    "experiments/su-chuyen-the-cua-nuoc.html",
+    "experiments/tac-dung-lam-quay-cua-luc.html",
+    "experiments/su-chuyen-hoa-dong-nang-the-nang.html",
+    "experiments/phan-xa-anh-sang.html",
+    "experiments/tinh-chat-duong-muoi-an.html"
+  ],
+  "version": "1.7.2",
+  "mobile_optimized": true,
+  "responsive_layout": {
+    "mobile_max_width_px": 600,
+    "tablet_range_px": [
+      601,
+      900
+    ],
+    "desktop_min_width_px": 901,
+    "desktop_layout": "unchanged"
+  }
+}

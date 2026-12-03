@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Lab - Tính Chất Của Đường Và Muối Ăn (KHTN 6 - Hình 9.3)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .container {
+            width: 100%;
+            max-width: 1060px;
+        }
+        .header {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 18px 24px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 880px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+        }
+        /* Khung chứa khu vực thí nghiệm hỗ trợ Fullscreen */
+        #labStageWrapper {
+            position: relative;
+            background: #ffffff;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+        }
+        #labStageWrapper:fullscreen,
+        #labStageWrapper:-webkit-full-screen {
+            background: #f8fafc;
+            padding: 16px 24px;
+            border-radius: 0;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+        #labStageWrapper:fullscreen .canvas-box,
+        #labStageWrapper:-webkit-full-screen .canvas-box {
+            width: 100%;
+            max-width: 1140px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+        }
+        #labStageWrapper:fullscreen canvas,
+        #labStageWrapper:-webkit-full-screen canvas {
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            max-height: calc(100vh - 180px);
+        }
+        #labStageWrapper:fullscreen .control-bar,
+        #labStageWrapper:-webkit-full-screen .control-bar {
+            width: 100%;
+            max-width: 1140px;
+            box-sizing: border-box;
+        }
+        #labStageWrapper.pseudo-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #f8fafc;
+            padding: 16px 24px;
+            border-radius: 0;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+        #labStageWrapper.pseudo-fullscreen .canvas-box {
+            width: 100%;
+            max-width: 1140px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+        }
+        #labStageWrapper.pseudo-fullscreen canvas {
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            max-height: calc(100vh - 180px);
+        }
+        #labStageWrapper.pseudo-fullscreen .control-bar {
+            width: 100%;
+            max-width: 1140px;
+            box-sizing: border-box;
+        }
+
+        .canvas-box {
+            position: relative;
+            width: 100%;
+        }
+        canvas {
+            background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 100%);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        /* Nút icon Fullscreen / Thoát Fullscreen ngay góc dưới phải khung thí nghiệm */
+        .fs-btn {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            z-index: 10;
+            width: 36px;
+            height: 36px;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+            transition: all 0.18s ease;
+        }
+        .fs-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+        .fs-btn.is-fs {
+            background: #e11d48;
+        }
+        .fs-btn.is-fs:hover {
+            background: #be123c;
+        }
+
+        /* Thanh chuyển 3 bước thí nghiệm trực quan */
+        .step-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .step-tab {
+            flex: 1;
+            min-width: 145px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+        .step-tab:hover { background: #e2e8f0; }
+        .step-tab.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 3px 8px rgba(2, 132, 199, 0.25);
+        }
+
+        .control-bar {
+            background: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button.action-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12.5px;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        button.action-btn:hover { background: #4338ca; transform: translateY(-1px); }
+        button.action-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-salt { background: #0284c7 !important; }
+        .btn-salt:hover { background: #0369a1 !important; }
+        .btn-sugar { background: #d97706 !important; }
+        .btn-sugar:hover { background: #b45309 !important; }
+        .btn-fire { background: #ea580c !important; box-shadow: 0 0 10px rgba(234, 88, 12, 0.35); }
+        .btn-reset { background: #e11d48 !important; }
+        .btn-reset:hover { background: #be123c !important; }
+
+        .badge {
+            background: #fef3c7;
+            color: #b45309;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .status-box {
+            background: #f8fafc;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            font-size: 12.5px;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+        .status-box p { margin: 5px 0; }
+
+        /* Miếng che kết luận */
+        .conclusion-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .conclusion-cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4f46e5, #0284c7);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            z-index: 2;
+            text-align: center;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .conclusion-cover:hover {
+            background: linear-gradient(135deg, #4338ca, #0369a1);
+        }
+        .conclusion-cover.revealed {
+            transform: translateY(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .conclusion-box {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+    </style>
+<link rel="stylesheet" href="../assets/css/experiment-mobile.css">
+<style id="study-lab-topbar-styles">
+.lab-topbar { max-width: 1060px; width: 100%; margin: 0 auto 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.back-link { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:9px 14px; border-radius:999px; background:#fff; border:1px solid #dbeafe; color:#2563eb; text-decoration:none; font-size:13px; font-weight:700; box-shadow:0 4px 14px rgba(37,99,235,.07); }
+.back-link:hover { background:#eff6ff; }
+.lab-brand { color:#64748b; font-size:10px; font-weight:800; letter-spacing:1px; }
+@media (max-width:600px) { .lab-topbar { align-items:flex-start; gap:8px; margin-bottom:12px; } .lab-brand { flex:1 1 100%; width:100%; } }
+</style>
+
+<style id="study-lab-fullscreen-styles">
+.canvas-box {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+.fs-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 9px;
+    background: rgba(15,23,42,.84);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(15,23,42,.24);
+    backdrop-filter: blur(5px);
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .18s ease, transform .18s ease;
+}
+.fs-btn:hover { background: #4f46e5; transform: translateY(-1px); }
+.fs-btn.is-fs { background: #e11d48; }
+.fs-btn.is-fs:hover { background: #be123c; }
+.fs-btn:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+.lab-stage-wrapper { position: relative; }
+.lab-stage-wrapper:fullscreen,
+.lab-stage-wrapper:-webkit-full-screen,
+.lab-stage-wrapper.pseudo-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw !important;
+    max-width: none !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: clamp(12px, 2vh, 24px) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #f8fafc !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    gap: 12px;
+    overflow: auto !important;
+}
+.lab-stage-wrapper:fullscreen .canvas-box,
+.lab-stage-wrapper:-webkit-full-screen .canvas-box,
+.lab-stage-wrapper.pseudo-fullscreen .canvas-box {
+    width: 100%;
+    max-width: 1200px;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.lab-stage-wrapper:fullscreen canvas,
+.lab-stage-wrapper:-webkit-full-screen canvas,
+.lab-stage-wrapper.pseudo-fullscreen canvas {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100vh - 210px) !important;
+    object-fit: contain;
+}
+.lab-stage-wrapper:fullscreen .fs-btn,
+.lab-stage-wrapper:-webkit-full-screen .fs-btn,
+.lab-stage-wrapper.pseudo-fullscreen .fs-btn {
+    right: 12px;
+    bottom: 12px;
+    width: 46px;
+    height: 46px;
+    font-size: 23px;
+}
+html.pseudo-fs-open { overflow: hidden !important; }
+@media (max-width: 600px) {
+    .fs-btn { width: 44px; height: 44px; right: 8px; bottom: 8px; font-size: 22px; }
+    .lab-stage-wrapper:fullscreen,
+    .lab-stage-wrapper:-webkit-full-screen,
+    .lab-stage-wrapper.pseudo-fullscreen { padding: 10px !important; gap: 9px; }
+    .lab-stage-wrapper:fullscreen canvas,
+    .lab-stage-wrapper:-webkit-full-screen canvas,
+    .lab-stage-wrapper.pseudo-fullscreen canvas { max-height: calc(100vh - 170px) !important; }
+}
+</style>
+</head>
+<body>
+    <div class="container">
+        <div class="lab-topbar">
+            <a class="back-link" href="../index.html">← Danh sách thí nghiệm</a>
+            <span class="lab-brand">🧪 STUDY LAB · PHÒNG THÍ NGHIỆM ẢO</span>
+        </div>
+        <div class="header">
+            <div>
+                <span class="badge">KHTN 6 &bull; Bài 9 &bull; Hình 9.3</span>
+                <h1 style="margin: 8px 0 4px 0; font-size: 20px; color: #0f172a;">Thí Nghiệm: Tìm Hiểu Một Số Tính Chất Của Đường Và Muối Ăn</h1>
+                <p style="color: #64748b; font-size: 13px; margin: 0;">Quan sát thể – màu sắc, thử tính tan trong nước và đun nóng trên đèn cồn để phân biệt tính chất vật lí với tính chất hóa học.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="action-btn btn-reset" onclick="resetLab()">🔄 Làm lại từ đầu</button>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Cột trái: Bàn thí nghiệm hóa học tương tác -->
+            <div class="card" id="labStageWrapper" class="lab-stage-wrapper">
+                <!-- Chọn 3 giai đoạn thí nghiệm đúng trình tự SGK -->
+                <div class="step-tabs" style="width: 100%; max-width: 1140px;">
+                    <button class="step-tab active" id="tab1" onclick="setStage(1)">1️⃣ Quan sát thể & màu</button>
+                    <button class="step-tab" id="tab2" onclick="setStage(2)">2️⃣ Hòa tan vào nước</button>
+                    <button class="step-tab" id="tab3" onclick="setStage(3)">3️⃣ Đun nóng trên đèn cồn</button>
+                </div>
+
+                <div class="canvas-box">
+                    <canvas id="chemCanvas" width="660" height="410"></canvas>
+                    <button class="fs-btn" id="btnFullscreen" type="button" onclick="toggleFullscreen(this)" title="Phóng to toàn màn hình" aria-label="Phóng to toàn màn hình"><span class="fs-icon">⛶</span></button>
+                </div>
+
+                <!-- Thanh nút thao tác tương ứng từng bước -->
+                <div class="control-bar" id="controlBar">
+                    <!-- Nội dung nút sẽ cập nhật tự động theo bước đang chọn -->
+                </div>
+            </div>
+
+            <!-- Cột phải: Bảng phân loại tính chất & Trả lời câu hỏi -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="margin-top: 0; margin-bottom: 8px; font-size: 15px; color: #0f172a;">🧪 Phân loại & Hiện tượng quan sát</h3>
+                    <div class="status-box" id="saltStatusBox">
+                        <p style="margin-top: 0; color: #0284c7; font-weight: 700;">🧂 Muối ăn (Natri clorua - NaCl):</p>
+                        <p id="saltObs1">&bull; <b>Thể & màu:</b> Chất rắn, dạng hạt tinh thể trắng, vị mặn, không mùi.</p>
+                        <p id="saltObs2">&bull; <b>Tính tan:</b> Chưa thử hòa tan trong nước.</p>
+                        <p id="saltObs3">&bull; <b>Khi đun nóng:</b> Chưa đun nóng trên đèn cồn.</p>
+                    </div>
+
+                    <div class="status-box" id="sugarStatusBox">
+                        <p style="margin-top: 0; color: #b45309; font-weight: 700;">🍬 Đường kính (Saccarozơ - C₁₂H₂₂O₁₁):</p>
+                        <p id="sugarObs1">&bull; <b>Thể & màu:</b> Chất rắn, dạng hạt tinh thể trắng (hoặc vàng nhạt), vị ngọt, không mùi.</p>
+                        <p id="sugarObs2">&bull; <b>Tính tan:</b> Chưa thử hòa tan trong nước.</p>
+                        <p id="sugarObs3">&bull; <b>Khi đun nóng:</b> Chưa đun nóng trên đèn cồn.</p>
+                    </div>
+
+                    <!-- Miếng che mở khóa trả lời câu 1 & 2 SGK -->
+                    <div class="conclusion-wrapper">
+                        <div class="conclusion-cover" onclick="revealConclusion(this)">
+                            🔒 Bấm vào đây để mở khóa trả lời Câu 1 & Câu 2!
+                        </div>
+                        <div class="conclusion-box">
+                            <b>💡 Trả lời câu hỏi SGK:</b><br>
+                            <b>1. Tính chất vật lí:</b> Đường và muối ăn đều là chất rắn màu trắng, không mùi, tan tốt trong nước (tạo dung dịch trong suốt, không biến đổi thành chất mới).<br>
+                            <b>2. Khi đun nóng:</b><br>
+                            &bull; <b>Bát muối ăn:</b> Nổ lách tách do bay hơi nước kết tinh, vẫn là muối ăn màu trắng &rarr; <b>Tính chất vật lí</b>.<br>
+                            &bull; <b>Bát đường:</b> Nóng chảy, chuyển sang màu nâu cánh gián (caramen) rồi cháy đen thành than và bốc khói khét &rarr; Có chất mới tạo thành &rarr; <b>Tính chất hóa học</b>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // WEB AUDIO API: ÂM THANH KHUẤY THÌA, NỔ LÁCH TÁCH CỦA MUỐI, XÈO ĐƯỜNG CHÁY
+        // ==========================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq = 560, duration = 0.06, type = 'sine', vol = 0.06) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playSaltPopSound() {
+            // Tiếng nổ lách tách đặc trưng khi đun muối ăn
+            playTone(1350 + Math.random() * 600, 0.03, 'square', 0.035);
+        }
+
+        // ==========================================
+        // TRẠNG THÁI HÓA HỌC THỰC CỦA ĐƯỜNG & MUỐI ĂN
+        // ==========================================
+        const canvas = document.getElementById('chemCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let currentStage = 1; // 1: Quan sát lọ, 2: Hòa tan trong cốc nước, 3: Đun nóng trên đèn cồn
+
+        // Trạng thái Bước 2 (Hòa tan trong 2 cốc thủy tinh)
+        let saltAddedToCup = false;
+        let sugarAddedToCup = false;
+        let saltDissolveProgress = 0;  // 0 -> 1 (1 là tan hoàn toàn thành dung dịch trong suốt)
+        let sugarDissolveProgress = 0; // 0 -> 1
+        let stirringSalt = false;
+        let stirringSugar = false;
+        let stirPhase = 0;
+
+        // Trạng thái Bước 3 (Đun nóng 2 bát sứ trên đèn cồn)
+        let saltHeating = false;
+        let sugarHeating = false;
+        let saltTemp = 28;       // Nhiệt độ bát muối (°C)
+        let sugarTemp = 28;      // Nhiệt độ bát đường (°C)
+        let saltPopTimer = 0;
+        let saltDoneNotice = false;
+        let sugarDoneNotice = false;
+
+        // Hạt hiệu ứng (khói đường cháy, hạt muối bắn lách tách, bọt khuấy)
+        let particles = [];
+
+        // ==========================================
+        // ĐIỀU KHIỂN CÁC BƯỚC THÍ NGHIỆM
+        // ==========================================
+        function setStage(stageNum) {
+            currentStage = stageNum;
+            playTone(580 + stageNum * 60);
+
+            document.getElementById('tab1').classList.toggle('active', stageNum === 1);
+            document.getElementById('tab2').classList.toggle('active', stageNum === 2);
+            document.getElementById('tab3').classList.toggle('active', stageNum === 3);
+
+            renderControlButtons();
+        }
+
+        function renderControlButtons() {
+            const bar = document.getElementById('controlBar');
+            if (currentStage === 1) {
+                bar.innerHTML = `
+                    <span style="font-size: 13px; color: #334155; font-weight: 600;">🔍 Bấm vào từng lọ hoặc chuyển sang bước tiếp theo để thử tính tan:</span>
+                    <button class="action-btn" onclick="setStage(2)">Tiếp tục: Thử hòa tan trong nước ➡️</button>
+                `;
+            } else if (currentStage === 2) {
+                bar.innerHTML = `
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="action-btn btn-salt" onclick="addAndStirSalt()">
+                            ${!saltAddedToCup ? '🥄 Cho 1 thìa muối vào cốc 1' : (saltDissolveProgress < 1 ? '🌀 Khuấy đều cốc muối' : '✅ Muối đã tan hết')}
+                        </button>
+                        <button class="action-btn btn-sugar" onclick="addAndStirSugar()">
+                            ${!sugarAddedToCup ? '🥄 Cho 1 thìa đường vào cốc 2' : (sugarDissolveProgress < 1 ? '🌀 Khuấy đều cốc đường' : '✅ Đường đã tan hết')}
+                        </button>
+                    </div>
+                    <button class="action-btn" onclick="setStage(3)">Tiếp tục: Đun nóng trên đèn cồn ➡️</button>
+                `;
+            } else if (currentStage === 3) {
+                bar.innerHTML = `
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="action-btn ${saltHeating ? 'btn-fire' : 'btn-salt'}" onclick="toggleHeatSalt()">
+                            ${saltHeating ? '🔥 Ngừng đun bát muối' : '🕯️ Bật đèn cồn đun bát muối (1)'}
+                        </button>
+                        <button class="action-btn ${sugarHeating ? 'btn-fire' : 'btn-sugar'}" onclick="toggleHeatSugar()">
+                            ${sugarHeating ? '🔥 Ngừng đun bát đường' : '🕯️ Bật đèn cồn đun bát đường (2)'}
+                        </button>
+                    </div>
+                    <span style="font-size: 12px; color: #64748b; font-weight: 600;">Lưu ý SGK: Ngừng đun khi muối nổ lách tách / đường bốc khói!</span>
+                `;
+            }
+        }
+
+        function addAndStirSalt() {
+            if (!saltAddedToCup) {
+                saltAddedToCup = true;
+                saltDissolveProgress = 0.15;
+                playTone(520);
+            } else if (saltDissolveProgress < 1) {
+                stirringSalt = true;
+                playTone(680);
+                setTimeout(() => { stirringSalt = false; }, 1400);
+            }
+            updateObservationText();
+            renderControlButtons();
+        }
+
+        function addAndStirSugar() {
+            if (!sugarAddedToCup) {
+                sugarAddedToCup = true;
+                sugarDissolveProgress = 0.15;
+                playTone(520);
+            } else if (sugarDissolveProgress < 1) {
+                stirringSugar = true;
+                playTone(680);
+                setTimeout(() => { stirringSugar = false; }, 1400);
+            }
+            updateObservationText();
+            renderControlButtons();
+        }
+
+        function toggleHeatSalt() {
+            saltHeating = !saltHeating;
+            playTone(saltHeating ? 740 : 420);
+            renderControlButtons();
+        }
+
+        function toggleHeatSugar() {
+            sugarHeating = !sugarHeating;
+            playTone(sugarHeating ? 740 : 420);
+            renderControlButtons();
+        }
+
+        function revealConclusion(el) {
+            playTone(720);
+            el.classList.add('revealed');
+        }
+
+        function resetLab() {
+            playTone(460);
+            saltAddedToCup = false;
+            sugarAddedToCup = false;
+            saltDissolveProgress = 0;
+            sugarDissolveProgress = 0;
+            stirringSalt = false;
+            stirringSugar = false;
+            saltHeating = false;
+            sugarHeating = false;
+            saltTemp = 28;
+            sugarTemp = 28;
+            saltDoneNotice = false;
+            sugarDoneNotice = false;
+            particles = [];
+            setStage(1);
+            updateObservationText();
+        }
+
+        // Cho phép bấm trực tiếp lên cốc hoặc đèn cồn ngay trên canvas để tương tác nhanh
+        canvas.addEventListener('pointerdown', (evt) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = (evt.clientX - rect.left) * (canvas.width / rect.width);
+
+            if (currentStage === 2) {
+                if (x < canvas.width / 2) addAndStirSalt();
+                else addAndStirSugar();
+            } else if (currentStage === 3) {
+                if (x < canvas.width / 2) toggleHeatSalt();
+                else toggleHeatSugar();
+            }
+        });
+
+        function updateObservationText() {
+            // Cập nhật trạng thái Muối ăn
+            const s2 = document.getElementById('saltObs2');
+            const s3 = document.getElementById('saltObs3');
+            if (!saltAddedToCup) {
+                s2.innerHTML = "&bull; <b>Tính tan:</b> Chưa cho vào cốc nước.";
+            } else if (saltDissolveProgress < 0.99) {
+                s2.innerHTML = "&bull; <b>Tính tan:</b> Hạt muối chìm dưới đáy, đang tan dần khi khuấy...";
+            } else {
+                s2.innerHTML = "&bull; <b>Tính tan:</b> <span style='color:#059669; font-weight:700;'>Tan hoàn toàn trong nước, tạo dung dịch đồng nhất trong suốt.</span>";
+            }
+
+            if (saltTemp <= 35 && !saltDoneNotice) {
+                s3.innerHTML = "&bull; <b>Khi đun nóng:</b> Chưa đun nóng trên đèn cồn.";
+            } else if (saltTemp < 130) {
+                s3.innerHTML = `&bull; <b>Khi đun nóng (${Math.round(saltTemp)}°C):</b> Bát muối nóng dần lên, hạt muối khô lại.`;
+            } else {
+                s3.innerHTML = "&bull; <b>Khi đun nóng:</b> <span style='color:#0284c7; font-weight:700;'>Có tiếng nổ lách tách, muối vẫn màu trắng, không biến thành chất khác (Tính chất vật lí).</span>";
+            }
+
+            // Cập nhật trạng thái Đường
+            const g2 = document.getElementById('sugarObs2');
+            const g3 = document.getElementById('sugarObs3');
+            if (!sugarAddedToCup) {
+                g2.innerHTML = "&bull; <b>Tính tan:</b> Chưa cho vào cốc nước.";
+            } else if (sugarDissolveProgress < 0.99) {
+                g2.innerHTML = "&bull; <b>Tính tan:</b> Hạt đường chìm dưới đáy, đang tan dần khi khuấy...";
+            } else {
+                g2.innerHTML = "&bull; <b>Tính tan:</b> <span style='color:#059669; font-weight:700;'>Tan hoàn toàn trong nước, tạo dung dịch đồng nhất trong suốt.</span>";
+            }
+
+            if (sugarTemp <= 35 && !sugarDoneNotice) {
+                g3.innerHTML = "&bull; <b>Khi đun nóng:</b> Chưa đun nóng trên đèn cồn.";
+            } else if (sugarTemp < 160) {
+                g3.innerHTML = `&bull; <b>Khi đun nóng (${Math.round(sugarTemp)}°C):</b> Đường bắt đầu nóng chảy thành chất lỏng sánh.`;
+            } else if (sugarTemp < 210) {
+                g3.innerHTML = `&bull; <b>Khi đun nóng (${Math.round(sugarTemp)}°C):</b> <span style='color:#b45309; font-weight:700;'>Chuyển sang màu vàng nâu cánh gián (caramen) và có mùi thơm khét!</span>`;
+            } else {
+                g3.innerHTML = "&bull; <b>Khi đun nóng:</b> <span style='color:#dc2626; font-weight:700;'>Cháy đen thành than (cacbon) và bốc khói trắng/xám &rarr; Biến đổi thành chất khác (Tính chất hóa học).</span>";
+            }
+        }
+
+        // ==========================================
+        // CẬP NHẬT VẬT LÝ & HÓA HỌC MỖI KHUNG HÌNH
+        // ==========================================
+        function updateSimulation() {
+            stirPhase += 0.16;
+
+            // 1. Quá trình hòa tan ở Bước 2
+            if (saltAddedToCup && saltDissolveProgress < 1) {
+                let rate = stirringSalt ? 0.012 : 0.0012;
+                saltDissolveProgress = Math.min(1, saltDissolveProgress + rate);
+                if (saltDissolveProgress >= 1) {
+                    stirringSalt = false;
+                    renderControlButtons();
+                }
+                updateObservationText();
+            }
+            if (sugarAddedToCup && sugarDissolveProgress < 1) {
+                let rate = stirringSugar ? 0.012 : 0.0012;
+                sugarDissolveProgress = Math.min(1, sugarDissolveProgress + rate);
+                if (sugarDissolveProgress >= 1) {
+                    stirringSugar = false;
+                    renderControlButtons();
+                }
+                updateObservationText();
+            }
+
+            // 2. Quá trình đun nóng ở Bước 3 (Hóa học thực)
+            if (saltHeating) {
+                saltTemp = Math.min(180, saltTemp + 0.45);
+                if (saltTemp >= 130) {
+                    saltDoneNotice = true;
+                    saltPopTimer++;
+                    if (saltPopTimer % 18 === 0) {
+                        playSaltPopSound();
+                        // Bắn hạt muối nhỏ lách tách trong bát 1
+                        particles.push({
+                            x: 185 + (Math.random() - 0.5) * 44,
+                            y: 205,
+                            vx: (Math.random() - 0.5) * 1.8,
+                            vy: -1.8 - Math.random() * 1.5,
+                            life: 24,
+                            maxLife: 24,
+                            type: 'saltPop'
+                        });
+                    }
+                }
+                updateObservationText();
+            } else if (saltTemp > 28) {
+                saltTemp = Math.max(28, saltTemp - 0.25);
+            }
+
+            if (sugarHeating) {
+                sugarTemp = Math.min(245, sugarTemp + 0.52);
+                if (sugarTemp >= 185) {
+                    sugarDoneNotice = true;
+                    // Tạo luồng khói bốc lên khi đường phân hủy nhiệt tạo caramen & than
+                    if (Math.random() < 0.45) {
+                        particles.push({
+                            x: 475 + (Math.random() - 0.5) * 40,
+                            y: 200,
+                            vx: (Math.random() - 0.5) * 0.6,
+                            vy: -1.1 - Math.random() * 0.9,
+                            r: 6 + Math.random() * 6,
+                            life: 65,
+                            maxLife: 65,
+                            type: sugarTemp > 215 ? 'darkSmoke' : 'smoke'
+                        });
+                    }
+                }
+                updateObservationText();
+            } else if (sugarTemp > 28) {
+                sugarTemp = Math.max(28, sugarTemp - 0.22);
+            }
+
+            // Cập nhật hạt hiệu ứng
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.type === 'saltPop') p.vy += 0.16; // Trọng lực kéo hạt muối rơi lại vào bát
+                if (p.r) p.r += 0.14;
+                p.life--;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        // ==========================================
+        // VẼ ĐỒ HỌA DỤNG CỤ HÓA HỌC RÕ NÉT, DỄ PHÂN LOẠI
+        // ==========================================
+        function drawCrystalsPile(cx, cy, width, height, colorFill, colorStroke, grainDensity = 38) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx - width / 2, cy);
+            ctx.quadraticCurveTo(cx, cy - height * 1.9, cx + width / 2, cy);
+            ctx.closePath();
+            ctx.fillStyle = colorFill;
+            ctx.fill();
+            ctx.strokeStyle = colorStroke;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            // Vẽ các hạt tinh thể nhỏ lấp lánh bên trong đống chất rắn
+            ctx.fillStyle = '#ffffff';
+            for (let i = 0; i < grainDensity; i++) {
+                let t = (i / grainDensity) * 2 - 1; // -1..1
+                let gx = cx + t * (width * 0.42);
+                let maxH = (1 - t * t) * height * 0.85;
+                let gy = cy - 2 - ((i * 17) % 100) / 100 * maxH;
+                ctx.fillRect(gx, gy, 2.2, 2.2);
+            }
+            ctx.restore();
+        }
+
+        // BƯỚC 1: HAI LỌ THỦY TINH ĐỰNG MUỐI ĂN & ĐƯỜNG KÍNH
+        function drawStage1() {
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("BƯỚC 1: QUAN SÁT MÀU SẮC VÀ THỂ CỦA MUỐI ĂN & ĐƯỜNG", 330, 32);
+
+            drawReagentJar(185, 235, "MUỐI ĂN", "Công thức: NaCl", "#e0f2fe", "#0284c7", "#ffffff", "#cbd5e1", "Hạt tinh thể nhỏ, màu trắng, khô rời");
+            drawReagentJar(475, 235, "ĐƯỜNG KÍNH", "Công thức: C₁₂H₂₂O₁₁", "#fef3c7", "#d97706", "#fffbeb", "#fcd34d", "Hạt tinh thể trắng ngà, óng ánh");
+        }
+
+        function drawReagentJar(cx, baseY, title, formula, badgeBg, accentColor, crystalFill, crystalStroke, desc) {
+            const w = 136, h = 175;
+            const x = cx - w / 2, y = baseY - h;
+
+            // Thân lọ thủy tinh
+            ctx.save();
+            ctx.fillStyle = 'rgba(241, 245, 249, 0.72)';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            // Đống tinh thể bên trong lọ
+            ctx.fillStyle = crystalFill;
+            ctx.beginPath();
+            ctx.moveTo(x + 6, baseY - 6);
+            ctx.lineTo(x + 6, baseY - 82);
+            ctx.quadraticCurveTo(cx, baseY - 102, x + w - 6, baseY - 82);
+            ctx.lineTo(x + w - 6, baseY - 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = crystalStroke;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Hạt tinh thể lấp lánh
+            for (let i = 0; i < 65; i++) {
+                let gx = x + 12 + ((i * 29) % (w - 24));
+                let gy = baseY - 12 - ((i * 43) % 68);
+                ctx.fillStyle = (i % 2 === 0) ? '#ffffff' : crystalStroke;
+                ctx.fillRect(gx, gy, 2.5, 2.5);
+            }
+
+            // Nắp lọ màu phân loại
+            ctx.fillStyle = accentColor;
+            ctx.beginPath();
+            ctx.roundRect(cx - 48, y - 22, 96, 24, 6);
+            ctx.fill();
+
+            // Nhãn hóa chất dán trên thân lọ
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(cx - 54, y + 26, 108, 46, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = accentColor;
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(title, cx, y + 46);
+            ctx.fillStyle = '#475569';
+            ctx.font = '11px sans-serif';
+            ctx.fillText(formula, cx, y + 63);
+
+            // Chú thích phía dưới lọ
+            ctx.fillStyle = badgeBg;
+            ctx.beginPath();
+            ctx.roundRect(cx - 115, baseY + 18, 230, 52, 10);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 12.5px sans-serif';
+            ctx.fillText("Thể: Chất rắn", cx, baseY + 38);
+            ctx.fillStyle = '#334155';
+            ctx.font = '12px sans-serif';
+            ctx.fillText(desc, cx, baseY + 57);
+            ctx.restore();
+        }
+
+        // BƯỚC 2: HAI CỐC THỦY TINH HÒA TAN MUỐI VÀ ĐƯỜNG TRONG NƯỚC
+        function drawStage2() {
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("BƯỚC 2: HÒA TAN 1 THÌA MUỐI VÀ 1 THÌA ĐƯỜNG VÀO NƯỚC", 330, 32);
+
+            drawBeaker(185, 295, "Cốc 1: Nước + Muối ăn", "#0284c7", saltAddedToCup, saltDissolveProgress, stirringSalt);
+            drawBeaker(475, 295, "Cốc 2: Nước + Đường", "#d97706", sugarAddedToCup, sugarDissolveProgress, stirringSugar);
+        }
+
+        function drawBeaker(cx, baseY, label, accentColor, hasSolute, progress, isStirring) {
+            const w = 132, h = 165;
+            const x = cx - w / 2, y = baseY - h;
+
+            ctx.save();
+            // Nước trong cốc
+            let waterH = 112;
+            let waterY = baseY - waterH;
+            ctx.fillStyle = progress > 0.95 ? 'rgba(186, 230, 253, 0.58)' : 'rgba(224, 242, 254, 0.55)';
+            ctx.fillRect(x + 3, waterY, w - 6, waterH - 3);
+
+            // Mặt thoáng nước
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x + 3, waterY);
+            ctx.lineTo(x + w - 3, waterY);
+            ctx.stroke();
+
+            // Chất rắn chưa tan ở đáy cốc (thu nhỏ dần theo progress)
+            if (hasSolute && progress < 1) {
+                let remain = 1 - progress;
+                drawCrystalsPile(cx, baseY - 4, 78 * remain + 10, 22 * remain + 2, '#ffffff', '#94a3b8', Math.round(35 * remain));
+            }
+
+            // Đũa thủy tinh / thìa khuấy chuyển động tròn khi khuấy
+            if (isStirring) {
+                let offsetX = Math.sin(stirPhase) * 26;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(cx + offsetX, baseY - 12);
+                ctx.lineTo(cx + offsetX * 0.5 + 18, y - 36);
+                ctx.stroke();
+
+                // Vòng xoáy nước
+                ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.ellipse(cx, waterY + 55, 38, 8, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Thành cốc thủy tinh & vạch chia mL
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(x - 5, y);
+            ctx.lineTo(x, y + 6);
+            ctx.lineTo(x, baseY);
+            ctx.lineTo(x + w, baseY);
+            ctx.lineTo(x + w, y);
+            ctx.stroke();
+
+            // Vạch chia thể tích
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.2;
+            for (let vy = baseY - 30; vy >= y + 30; vy -= 25) {
+                ctx.beginPath();
+                ctx.moveTo(x + 8, vy);
+                ctx.lineTo(x + 22, vy);
+                ctx.stroke();
+            }
+
+            // Nhãn bên dưới cốc
+            ctx.fillStyle = accentColor;
+            ctx.font = 'bold 13.5px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, baseY + 26);
+
+            ctx.fillStyle = progress >= 1 ? '#059669' : '#64748b';
+            ctx.font = 'bold 12px sans-serif';
+            let statusStr = !hasSolute ? "Nước cất tinh khiết" : (progress < 1 ? `Đang tan: ${Math.round(progress * 100)}%` : "Tan hoàn toàn (Dung dịch trong suốt)");
+            ctx.fillText(statusStr, cx, baseY + 46);
+            ctx.restore();
+        }
+
+        // BƯỚC 3: HAI BÁT SỨ TRÊN GIÁ ĐỠ ĐUN BẰNG ĐÈN CỒN (GIỐNG HÌNH 9.3 SGK)
+        function drawStage3() {
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("BƯỚC 3: ĐUN NÓNG MUỐI ĂN VÀ ĐƯỜNG TRONG BÁT SỨ (HÌNH 9.3)", 330, 32);
+
+            drawHeatingStation(185, 335, "Bát 1: Muối ăn", "#0284c7", saltHeating, saltTemp, true);
+            drawHeatingStation(475, 335, "Bát 2: Đường kính", "#d97706", sugarHeating, sugarTemp, false);
+        }
+
+        function drawHeatingStation(cx, floorY, title, accentColor, isHeating, temp, isSalt) {
+            ctx.save();
+
+            // 1. Đèn cồn thủy tinh ở dưới
+            const lampY = floorY;
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(cx - 34, lampY - 46, 68, 46, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            // Cồn bên trong đèn
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.fillRect(cx - 31, lampY - 32, 62, 29);
+
+            // Cổ đèn & bấc đèn cồn
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(cx - 10, lampY - 56, 20, 10);
+            ctx.strokeRect(cx - 10, lampY - 56, 20, 10);
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, lampY - 56);
+            ctx.lineTo(cx, lampY - 68);
+            ctx.stroke();
+
+            // Ngọn lửa đèn cồn khi bật
+            if (isHeating) {
+                let flicker = Math.sin(Date.now() * 0.025) * 3;
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.88)';
+                ctx.beginPath();
+                ctx.moveTo(cx, lampY - 106 + flicker);
+                ctx.quadraticCurveTo(cx + 15, lampY - 78, cx, lampY - 66);
+                ctx.quadraticCurveTo(cx - 15, lampY - 78, cx, lampY - 106 + flicker);
+                ctx.fill();
+
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.moveTo(cx, lampY - 92 + flicker * 0.6);
+                ctx.quadraticCurveTo(cx + 7, lampY - 76, cx, lampY - 68);
+                ctx.quadraticCurveTo(cx - 7, lampY - 76, cx, lampY - 92 + flicker * 0.6);
+                ctx.fill();
+            }
+
+            // 2. Kiềng 3 chân & lưới tản nhiệt đỡ bát sứ
+            const tripodY = floorY - 104;
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 64, tripodY);
+            ctx.lineTo(cx + 64, tripodY);
+            ctx.moveTo(cx - 54, tripodY);
+            ctx.lineTo(cx - 66, floorY);
+            ctx.moveTo(cx + 54, tripodY);
+            ctx.lineTo(cx + 66, floorY);
+            ctx.stroke();
+
+            // 3. Bát sứ chịu nhiệt
+            const bowlY = tripodY - 2;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 58, bowlY - 34);
+            ctx.quadraticCurveTo(cx - 50, bowlY, cx, bowlY);
+            ctx.quadraticCurveTo(cx + 50, bowlY, cx + 58, bowlY - 34);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 4. Chất bên trong bát sứ (Thay đổi màu sắc & trạng thái theo hóa học thực)
+            if (isSalt) {
+                // Muối ăn luôn giữ màu trắng, không biến đổi hóa học
+                drawCrystalsPile(cx, bowlY - 14, 76, 18, '#ffffff', '#cbd5e1', 35);
+            } else {
+                // Đường kính: Trắng (<140°C) -> Nóng chảy vàng nâu caramen (160-200°C) -> Cháy đen thành than (>210°C)
+                let fillCol = '#fffbeb';
+                let strokeCol = '#fcd34d';
+                let pileH = 18;
+
+                if (temp >= 140 && temp < 175) {
+                    fillCol = '#f59e0b';
+                    strokeCol = '#b45309';
+                    pileH = 11; // Nóng chảy xẹp xuống
+                } else if (temp >= 175 && temp < 210) {
+                    fillCol = '#92400e'; // Nâu cánh gián caramen giống Hình 9.3
+                    strokeCol = '#451a03';
+                    pileH = 9;
+                } else if (temp >= 210) {
+                    fillCol = '#1c1917'; // Cháy đen thành than (Cacbon)
+                    strokeCol = '#000000';
+                    pileH = 12;
+                }
+                drawCrystalsPile(cx, bowlY - 14, 78, pileH, fillCol, strokeCol, temp < 150 ? 35 : 8);
+            }
+
+            // Nhãn & nhiệt kế hiển thị
+            ctx.fillStyle = accentColor;
+            ctx.font = 'bold 13.5px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(title, cx, floorY + 24);
+
+            ctx.fillStyle = isHeating ? '#ea580c' : '#475569';
+            ctx.font = 'bold 12px sans-serif';
+            let note = isSalt
+                ? (temp >= 130 ? `🌡️ ${Math.round(temp)}°C • Nổ lách tách (Vẫn là muối trắng)` : `🌡️ ${Math.round(temp)}°C`)
+                : (temp >= 210 ? `🌡️ ${Math.round(temp)}°C • Cháy đen thành than & bốc khói!` : (temp >= 170 ? `🌡️ ${Math.round(temp)}°C • Nóng chảy nâu cánh gián` : `🌡️ ${Math.round(temp)}°C`));
+            ctx.fillText(note, cx, floorY + 44);
+
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            for (let p of particles) {
+                let alpha = p.life / p.maxLife;
+                ctx.save();
+                if (p.type === 'saltPop') {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.strokeStyle = `rgba(2, 132, 199, ${alpha})`;
+                    ctx.lineWidth = 1;
+                    ctx.fillRect(p.x, p.y, 4, 4);
+                    ctx.strokeRect(p.x, p.y, 4, 4);
+                } else {
+                    ctx.fillStyle = p.type === 'darkSmoke'
+                        ? `rgba(71, 85, 105, ${alpha * 0.55})`
+                        : `rgba(203, 213, 225, ${alpha * 0.7})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function render() {
+            updateSimulation();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (currentStage === 1) drawStage1();
+            else if (currentStage === 2) drawStage2();
+            else if (currentStage === 3) drawStage3();
+
+            drawParticles();
+            requestAnimationFrame(render);
+        }
+
+        // Khởi chạy
+        renderControlButtons();
+        updateObservationText();
+        requestAnimationFrame(render);
+    </script>
+<script id="study-lab-fullscreen-script">
+(function () {
+    const fullscreenButtons = Array.from(document.querySelectorAll('.fs-btn'));
+
+    fullscreenButtons.forEach((button) => {
+        const stage = button.closest('.card') || button.closest('#labStageWrapper');
+        if (stage) stage.classList.add('lab-stage-wrapper');
+        button.type = 'button';
+        if (!button.querySelector('.fs-icon')) {
+            const oldIcon = button.querySelector('#fsIcon');
+            if (oldIcon) oldIcon.classList.add('fs-icon');
+            else button.innerHTML = '<span class="fs-icon">⛶</span>';
+        }
+    });
+
+    function nativeFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function updateButton(stage) {
+        const button = stage.querySelector('.fs-btn');
+        if (!button) return;
+        const active = nativeFullscreenElement() === stage || stage.classList.contains('pseudo-fullscreen');
+        const icon = button.querySelector('.fs-icon');
+        if (icon) icon.textContent = active ? '✕' : '⛶';
+        button.classList.toggle('is-fs', active);
+        button.title = active ? 'Thoát toàn màn hình (ESC)' : 'Phóng to toàn màn hình';
+        button.setAttribute('aria-label', button.title);
+    }
+
+    function enterPseudoFullscreen(stage) {
+        stage.classList.add('pseudo-fullscreen');
+        document.documentElement.classList.add('pseudo-fs-open');
+        updateButton(stage);
+    }
+
+    function leavePseudoFullscreen(stage) {
+        stage.classList.remove('pseudo-fullscreen');
+        if (!document.querySelector('.lab-stage-wrapper.pseudo-fullscreen')) {
+            document.documentElement.classList.remove('pseudo-fs-open');
+        }
+        updateButton(stage);
+    }
+
+    async function toggleFullscreen(button) {
+        if (!button || !button.closest) button = fullscreenButtons[0];
+        if (!button) return;
+        const stage = button.closest('.lab-stage-wrapper') || button.closest('.card');
+        if (!stage) return;
+        const nativeElement = nativeFullscreenElement();
+        const pseudoActive = stage.classList.contains('pseudo-fullscreen');
+
+        if (nativeElement === stage || pseudoActive) {
+            if (nativeElement === stage) {
+                try {
+                    if (document.exitFullscreen) await document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                } catch (error) {
+                    leavePseudoFullscreen(stage);
+                }
+            }
+            if (pseudoActive) leavePseudoFullscreen(stage);
+            return;
+        }
+
+        try {
+            if (stage.requestFullscreen) {
+                await stage.requestFullscreen();
+            } else if (stage.webkitRequestFullscreen) {
+                await stage.webkitRequestFullscreen();
+            } else {
+                enterPseudoFullscreen(stage);
+            }
+        } catch (error) {
+            // Some embedded browsers block Fullscreen API; use a fixed overlay fallback.
+            enterPseudoFullscreen(stage);
+        }
+        updateButton(stage);
+    }
+
+    window.toggleFullscreen = toggleFullscreen;
+
+    function refreshButtons() {
+        document.querySelectorAll('.lab-stage-wrapper').forEach(updateButton);
+    }
+    document.addEventListener('fullscreenchange', refreshButtons);
+    document.addEventListener('webkitfullscreenchange', refreshButtons);
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('.lab-stage-wrapper.pseudo-fullscreen').forEach(leavePseudoFullscreen);
+        }
+    });
+    refreshButtons();
+})();
+</script>
+</body>
+</html>
