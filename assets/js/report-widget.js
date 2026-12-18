@@ -194,7 +194,7 @@
             setStatus("info", "Đang gửi báo cáo tới máy chủ trung gian...");
 
             try {
-                var res = await fetch(study-lab-report.luansama2k13.workers.dev, {
+                var res = await fetch("study-lab-report.luansama2k13.workers.dev", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload)
