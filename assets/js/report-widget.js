@@ -211,7 +211,11 @@
                 form.reset();
                 setTimeout(closeModal, 1800);
             } catch (err) {
-                setStatus("error", "❌ Gửi chưa thành công: " + (err && err.message ? err.message : "Lỗi kết nối mạng."));
+               console.error("REPORT_ERR:", err);
+               var msg = err && err.message ? err.message : "Lỗi kết nối mạng.";
+               setStatus("error", "❌ Gửi chưa thành công: " + msg);
+               alert("Lỗi gửi: " + msg);
+               return null;
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = "Gửi báo cáo";
