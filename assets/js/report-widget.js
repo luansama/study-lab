@@ -211,10 +211,9 @@
                 form.reset();
                 setTimeout(closeModal, 1800);
             } catch (err) {
-               console.error("REPORT_ERR:", err);
+               console.error("REPORT_ERR:", err && err.stack ? err.stack : err);
                var msg = err && err.message ? err.message : "Lỗi kết nối mạng.";
                setStatus("error", "❌ Gửi chưa thành công: " + msg);
-               alert("Lỗi gửi: " + msg);
                return null;
             } finally {
                 submitBtn.disabled = false;
