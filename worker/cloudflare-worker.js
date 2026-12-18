@@ -1,7 +1,6 @@
 /**
  * Study Lab - Cloudflare Worker Proxy nhận báo cáo lỗi từ GitHub Pages
- * Giữ bí mật (DISCORD_WEBHOOK_URL, TELEGRAM_BOT_TOKEN, ADMIN_API_URL...) ở biến môi trường.
- * Hoàn toàn không lộ key/token trên repo GitHub public.
+ * Giữ bí mật (DISCORD_WEBHOOK_URL) ở biến môi trường.
  */
 
 // Thay bằng URL GitHub Pages thật của bạn (không có dấu / ở cuối)
@@ -84,10 +83,10 @@ export default {
 
     const tasks = [];
 
-    // Kênh 1: Discord Webhook (khai báo secret: DISCORD_WEBHOOK_URL)
-    if (env.https://discord.com/api/webhooks/1583468872730681470/Ku6AOZ-Zt2YNbTKxIT6fdT4uQ8RmBac_XrCxGH7_6s801Ai2qc1VXqAW-8QNHY-lhc_N) {
+  
+    if (env.DISCORD_WEBHOOK_URL) {
       tasks.push(
-        fetch(env.https://discord.com/api/webhooks/1583468872730681470/Ku6AOZ-Zt2YNbTKxIT6fdT4uQ8RmBac_XrCxGH7_6s801Ai2qc1VXqAW-8QNHY-lhc_N, {
+        fetch(env.DISCORD_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ content: formattedText })
@@ -98,7 +97,7 @@ export default {
 
     if (tasks.length === 0) {
       return jsonResponse(
-        { error: "Worker chưa được cấu hình biến môi trường (DISCORD_WEBHOOK_URL / TELEGRAM_BOT_TOKEN / ADMIN_API_URL)." },
+        { error: "Worker chưa được cấu hình biến môi trường (DISCORD_WEBHOOK_URL)." },
         500,
         corsHeaders
       );
