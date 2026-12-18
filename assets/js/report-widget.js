@@ -9,7 +9,7 @@
     var REPORT_CONFIG = {
         // Thay URL bên dưới bằng URL Cloudflare Worker của bạn, ví dụ:
         // "https://study-lab-report.ten-tai-khoan.workers.dev/report"
-        endpoint: "study-lab-report.luansama2k13.workers.dev/report",
+        endpoint: "study-lab-report.luansama2k13.workers.dev",
         cooldownMs: 30000 // Chống bấm gửi liên tục (30 giây / lần trên cùng trình duyệt)
     };
 
