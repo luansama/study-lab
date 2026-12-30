@@ -1,0 +1,309 @@
+/* Study Lab - Floating Report Button & Modal */
+:root {
+  --sl-report-primary: #174a3c;
+  --sl-report-primary-hover: #10352b;
+  --sl-report-accent: #f4c653;
+  --sl-report-accent-hover: #e5b53d;
+  --sl-report-bg: #ffffff;
+  --sl-report-text: #1e293b;
+  --sl-report-muted: #64748b;
+  --sl-report-border: #cbd5e1;
+  --sl-report-error: #dc2626;
+  --sl-report-success: #15803d;
+}
+
+.sl-report-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 2px solid var(--sl-report-accent);
+  border-radius: 999px;
+  background-color: var(--sl-report-primary);
+  color: #ffffff;
+  font-family: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(23, 74, 60, 0.28);
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sl-report-fab:hover {
+  background-color: var(--sl-report-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(23, 74, 60, 0.36);
+}
+
+.sl-report-fab:active {
+  transform: translateY(0);
+}
+
+.sl-report-fab:focus-visible {
+  outline: 3px solid var(--sl-report-accent);
+  outline-offset: 2px;
+}
+
+.sl-report-fab svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke: var(--sl-report-accent);
+}
+
+/* Backdrop & Modal */
+.sl-report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  font-family: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.sl-report-backdrop.is-open {
+  display: flex;
+}
+
+.sl-report-modal {
+  width: 100%;
+  max-width: 500px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--sl-report-bg);
+  color: var(--sl-report-text);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(23, 74, 60, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+
+.sl-report-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--sl-report-primary);
+  color: #ffffff;
+  border-bottom: 3px solid var(--sl-report-accent);
+  border-radius: 15px 15px 0 0;
+}
+
+.sl-report-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.sl-report-close {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.sl-report-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sl-report-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sl-report-meta {
+  font-size: 13px;
+  color: var(--sl-report-muted);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.sl-report-meta strong {
+  color: var(--sl-report-primary);
+}
+
+.sl-report-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sl-report-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sl-report-text);
+}
+
+.sl-report-field select,
+.sl-report-field input,
+.sl-report-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--sl-report-border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--sl-report-text);
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sl-report-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.sl-report-field select:focus,
+.sl-report-field input:focus,
+.sl-report-field textarea:focus {
+  outline: none;
+  border-color: var(--sl-report-primary);
+  box-shadow: 0 0 0 3px rgba(244, 198, 83, 0.35);
+}
+
+.sl-report-status {
+  display: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sl-report-status.is-visible {
+  display: block;
+}
+
+.sl-report-status.is-success {
+  background: #dcfce7;
+  color: var(--sl-report-success);
+  border: 1px solid #86efac;
+}
+
+.sl-report-status.is-error {
+  background: #fee2e2;
+  color: var(--sl-report-error);
+  border: 1px solid #fca5a5;
+}
+
+.sl-report-status.is-info {
+  background: #fef9c3;
+  color: #854d0e;
+  border: 1px solid #fde047;
+}
+
+.sl-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 14px 20px 18px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 0 0 15px 15px;
+}
+
+.sl-report-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.sl-report-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sl-report-btn-secondary {
+  background: #ffffff;
+  color: var(--sl-report-primary);
+  border-color: var(--sl-report-border);
+}
+
+.sl-report-btn-secondary:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: var(--sl-report-primary);
+}
+
+.sl-report-btn-primary {
+  background: var(--sl-report-primary);
+  color: #ffffff;
+  border-color: var(--sl-report-primary);
+}
+
+.sl-report-btn-primary:hover:not(:disabled) {
+  background: var(--sl-report-primary-hover);
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .sl-report-fab {
+    right: 14px;
+    bottom: 14px;
+    padding: 11px 14px;
+    font-size: 14px;
+  }
+
+  .sl-report-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .sl-report-modal {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: 16px 16px 12px 12px;
+  }
+
+  .sl-report-actions {
+    flex-direction: column-reverse;
+  }
+
+  .sl-report-btn {
+    width: 100%;
+    padding: 12px;
+    text-align: center;
+  }
+}
+
+/* Hide when printing */
+@media print {
+  .sl-report-fab,
+  .sl-report-backdrop {
+    display: none !important;
+  }
+}

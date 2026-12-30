@@ -1,0 +1,51 @@
+:root{--board:#174a3c;--ink:#17231f;--muted:#53635d;--paper:#fff;--line:#d5ddd9;--mark:#f4c653;--physics:#1d5796;--chemistry:#9c3b2c;--biology:#2e6b2a;--technology:#6b4a12;
+  --display:'Bricolage Grotesque','Segoe UI',sans-serif;--text:'Source Sans 3','Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--text)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:24px;padding-right:24px}
+.masthead{background:var(--board);color:#fff}
+.masthead-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding-top:18px;padding-bottom:18px;color:#c9dcd4}
+.brand{font:700 22px var(--display);color:#fff;text-decoration:none}
+.masthead-title{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:end;padding-top:40px;padding-bottom:40px}
+h1{margin:0;font:700 clamp(32px,5vw,52px)/1.15 var(--display)}
+.search label{display:block;margin-bottom:6px;font-weight:600}
+.search input{width:100%;height:52px;padding:0 14px;background:#fff;color:var(--ink);border:0;border-radius:4px}
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:48px;padding-top:32px;padding-bottom:48px}
+.filters h2{margin:0 0 8px;font-size:17px}
+.filter-list{display:flex;flex-direction:column;margin-bottom:28px}
+.filter-list button{display:flex;justify-content:space-between;gap:8px;min-height:40px;padding:6px 10px;background:none;border:0;border-radius:4px;text-align:left}
+.filter-list button:hover{background:#edf1ef}
+.filter-list button[aria-pressed=true]{background:var(--mark);font-weight:700}
+.grades{flex-direction:row;flex-wrap:wrap;gap:2px}
+.grades button{justify-content:center;min-width:34px}
+.grades button:first-child{flex-basis:100%}
+.tip{color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px}
+.toolbar p{margin:0;color:var(--muted)}
+.toolbar button,.empty button{background:none;border:0;padding:8px 0;color:var(--board);font-weight:700;text-decoration:underline}
+.grade-group{margin-bottom:36px}
+.grade-group h2{margin:12px 0 0;padding-bottom:8px;font:700 28px var(--display);border-bottom:3px solid var(--ink)}
+.grade-group ul{list-style:none;margin:0;padding:0}
+.entry{display:grid;grid-template-columns:76px minmax(0,1fr) 80px;gap:16px;align-items:baseline;padding:18px 8px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.entry:hover{background:#f1f5f3}
+.entry:hover strong{text-decoration:underline}
+.lesson{font:700 20px var(--display);white-space:nowrap}
+.entry strong{display:block;font-size:19px;line-height:1.35}
+.entry .desc{display:block;color:var(--muted);margin-top:2px}
+.subject{text-align:right;font-weight:600}
+.physics{color:var(--physics)}.chemistry{color:var(--chemistry)}.biology{color:var(--biology)}.technology{color:var(--technology)}
+.empty{padding:24px 0;border-top:3px solid var(--ink)}
+.footer{padding-top:18px;padding-bottom:28px;border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:760px){
+  .masthead-title{grid-template-columns:1fr;gap:20px;padding-top:20px;padding-bottom:24px}
+  .layout{grid-template-columns:1fr;gap:16px;padding-top:20px}
+  .filter-list{flex-direction:row;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .filter-list button{border:1px solid var(--line)}
+  .tip{display:none}
+  .entry{grid-template-columns:62px minmax(0,1fr);gap:4px 12px}
+  .subject{grid-column:2;text-align:left}
+}
